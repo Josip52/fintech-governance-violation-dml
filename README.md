@@ -18,7 +18,8 @@
 │   ├── 04_mechanism_heterogeneity.py      # 两步法机制检验（表3-3）、双变量 Probit、异质性与 CATE（表3-4）
 │   ├── 05_robustness_pliv.py              # 工具变量 PLIV、城市聚类交错 DID/Stacked DID/事件研究与多维稳健性（表3-5、3-6）
 │   ├── 06_export_tables_figures.py        # 自动导出三线表（CSV/MD/TeX）与出版级图表（PDF/SVG/600-DPI PNG）
-│   └── 07_compile_docx_pdf.py             # 论文 Markdown 自动排版编译为 Word/PDF 脚本
+│   ├── 07_compile_docx_pdf.py             # 论文 Markdown 自动排版编译为 Word/PDF 脚本
+│   └── 08_p1_diagnostics.py               # P1 补充诊断脚本（CRE、滞后 SVD、纯时变内控、SA 控制成立年限、安慰剂与 MDE）
 ├── outputs/
 │   ├── tables/                            # 自动导出的全部实证表（CSV/Markdown/LaTeX）与结构化结果
 │   └── figures/                           # 自动导出的全部出版级图表（PDF/SVG/600-DPI PNG）
@@ -66,4 +67,4 @@
 | 表 3-3、图 3-3（两步法机制与双变量 Probit） | `code/04_mechanism_heterogeneity.py`、`code/06_export_tables_figures.py` | `outputs/tables/Table3_mechanisms.*`、`Table3b_*`、`Table4c_*`、`fig3_mechanism_comparison.*` |
 | 表 3-4、图 3-4（异质性、BLP 与 CATE） | `code/04_mechanism_heterogeneity.py`、`code/06_export_tables_figures.py` | `outputs/tables/Table4_heterogeneity_cate.*`、`Table4b_cate_blp.csv`、`fig4_heterogeneity_cate.*` |
 | 表 3-5、图 3-5（PLIV 与城市政策交错 DID/事件研究） | `code/05_robustness_pliv.py`、`code/06_export_tables_figures.py` | `outputs/tables/Table5a_*`、`Table5c_*`、`Table5d_*`、`fig6_biprobit_policy_did.*` |
-| 表 3-6（多维稳健性与安慰剂汇总） | `code/05_robustness_pliv.py`、`code/06_export_tables_figures.py` | `outputs/tables/Table5b_robustness_results.csv`、`fig5_robustness_pliv.*` |
+| 表 3-6（多维稳健性与安慰剂汇总） | `code/05_robustness_pliv.py`、`code/08_p1_diagnostics.py`、`code/06_export_tables_figures.py` | `outputs/tables/Table5b_robustness_results.csv`、`p1_supplemental_diagnostics.json`（另附补充图 `fig5_robustness_pliv.*`） |

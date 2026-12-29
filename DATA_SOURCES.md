@@ -10,12 +10,12 @@
 
 | 数据类别 | 覆盖时间窗 | 数据来源平台 | 具体接口 / 数据表 / 文献依据 | 对应脚本 |
 | :--- | :---: | :--- | :--- | :--- |
-| **上市公司基本工商与办公/注册地址** | 2012—2025 | 东方财富公开数据中心 | `https://datacenter-web.eastmoney.com/api/data/v1/get`<br>表名：`RPT_F10_BASIC_ORGINFO`（含 `REG_ADDRESS`、`ADDRESS`，用于精确映射地级市） | `code/01_fetch_and_clean_data.py` |
+| **上市公司基本工商与办公/注册地址** | 2012—2025 | 东方财富公开数据中心 | `https://datacenter-web.eastmoney.com/api/data/v1/get`<br>表名：`RPT_F10_BASIC_ORGINFO`（原始含 7,801 家公司记录，其中名称含“退”字退市公司 163 家；含静态快照字段 `REG_ADDRESS`、`ADDRESS`，优先办公地址映射地级市） | `code/01_fetch_and_clean_data.py` |
 | **上市公司财务报表**（资产负债表、利润表、现金流量表） | 2012—2025 | 东方财富公开数据中心 | `https://datacenter-web.eastmoney.com/api/data/v1/get`<br>表名：`RPT_DMSK_FN_BALANCE`、`RPT_DMSK_FN_INCOME`、`RPT_DMSK_FN_CASHFLOW` | `code/01_fetch_and_clean_data.py` |
 | **前十大股东与机构投资者持股** | 2012—2025 | 东方财富公开数据中心 | `https://datacenter-web.eastmoney.com/api/data/v1/get`<br>表名：`RPT_F10_EH_HOLDERS` | `code/01_fetch_and_clean_data.py` |
 | **正式年度报告 PDF 文本** | 2012—2025 | 巨潮资讯网（CNINFO）<br>东方财富公告中心 | 巨潮公告检索：`http://www.cninfo.com.cn/new/hisAnnouncement/query`（文件托管于 `https://static.cninfo.com.cn/`）<br>东方财富公告：`https://np-anotice-stock.eastmoney.com/api/security/ann`（文件托管于 `https://pdf.dfcfw.com/`） | `code/01_fetch_and_clean_data.py`<br>`code/02_build_fintech_text_index.py` |
-| **正式监管违规处分档案** | 2013—2026（匹配滞后一期 $Y_{i,t+1}$） | 东方财富 F10 违规处理公开库 | `https://emweb.securities.eastmoney.com/PC_HSF10/CompanyBigNews/PageAjax?code={sym}`（`wgcl` 模块） | `code/01_fetch_and_clean_data.py` |
-| **沪深交易所《年报问询函》** | 2013—2026（匹配滞后一期 $Y_{i,t+1}$） | 巨潮资讯网（CNINFO）全市场公告检索 | `http://www.cninfo.com.cn/new/hisAnnouncement/query`（关键词 `年报问询函`，覆盖沪深 A 股并按公司—年度去重） | `code/01_fetch_and_clean_data.py` |
+| **正式监管违规处分档案** | 2013—2026（截至 2026-12-04，匹配滞后一期 $Y_{i,t+1}$） | 东方财富 F10 违规处理公开库 | `https://emweb.securities.eastmoney.com/PC_HSF10/CompanyBigNews/PageAjax?code={sym}`（`wgcl` 模块） | `code/01_fetch_and_clean_data.py` |
+| **沪深交易所《年报问询函》** | 2013—2026（截至 2026-11-27，匹配滞后一期 $Y_{i,t+1}$） | 巨潮资讯网（CNINFO）全市场公告检索 | `http://www.cninfo.com.cn/new/hisAnnouncement/query`（关键词 `年报问询函`，覆盖沪深 A 股并按公司—年度去重） | `code/01_fetch_and_clean_data.py` |
 | **国家新一代人工智能创新发展试验区名单** | 2019—2022（分批批复） | 中华人民共和国科学技术部官方批复文件 | 覆盖 18 个地级市及 1 个县级试验区（2019：北京、上海、天津、深圳、杭州、合肥、德清；2020：重庆、成都、西安、济南、广州、武汉；2021：苏州、长沙、郑州、沈阳、哈尔滨；2022：南京） | `code/01_fetch_and_clean_data.py` |
 | **央行金融科技创新监管试点（监管沙盒）名单** | 2019—2022（分批落地） | 中国人民银行官方公告 | 覆盖 36 个试点城市/新区（2019：北京；2020：上海、重庆、深圳、雄安、杭州、苏州、成都、广州；2021：南京、济南、武汉等 18 城；2022：太原、石家庄等 9 城） | `code/01_fetch_and_clean_data.py` |
 
@@ -37,7 +37,7 @@
 
 - **原始财报池**：69,832 条公司—年度观测（5,621 家公司，2012—2025 年）。
 - **全市场非金融总体**：限定沪深 A 股、剔除金融业及资不抵债/异常观测后，保留 63,796 条观测（5,132 家公司）。
-- **分层抽样与年报匹配**：按证监会行业 × 上市板块分层随机抽取 450 家存续 $\ge 4$ 年公司（固定随机种子 `seed = 42`），剔除上市前追溯财报年份（`year < 上市年份`）后剩余 4,343 条上市年份观测；匹配并解析正式年报 PDF（剔除未检索到的 15 份及损坏/不足 5,000 字的 27 份），最终形成 **446 家公司、4,301 条公司—年度观测**的实证面板（年报匹配率 99.03%）。
+- **分层抽样与年报匹配**：按证监会行业 × 上市板块分层随机抽取 450 家存续 $\ge 4$ 年公司（固定随机种子 `seed = 42`，占全市场非金融可比总体的 8.77%），剔除上市前追溯财报年份（`year < 上市年份`）后剩余 4,343 条上市年份观测；匹配并解析正式年报 PDF（剔除未检索到的 15 份及损坏/不足 5,000 字的 27 份），最终形成 **446 家公司、4,301 条公司—年度观测**的实证面板（表 2-1 口径年报匹配率 99.03%；其中含 59 条标题检索追溯匹配到的上市前年报，严格 `year >= list_year` 的 4,242 条观测实现全量匹配）。
 
 ---
 

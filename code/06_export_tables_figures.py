@@ -394,7 +394,22 @@ def plot_fig3_mechanisms(mech_json):
 
     # Panel a: Two-Step Mechanism Forest Plot (D -> M in SD units, 95% CI)
     ax = axes[0]
-    m_list = (mech_json["mechanism1_info"] + mech_json["mechanism2_ic"])[::-1]
+    m_list = [dict(r) for r in (mech_json["mechanism1_info"] + mech_json["mechanism2_ic"])[::-1]]
+    p1_path = TAB_DIR / "p1_supplemental_diagnostics.json"
+    if p1_path.exists():
+        p1_diag = json.loads(p1_path.read_text(encoding="utf-8"))
+        sa_fix = p1_diag.get("sa_ctrl_firmage")
+        if sa_fix:
+            for item in m_list:
+                if item.get("mediator") == "SA":
+                    item.update({
+                        "coef": sa_fix["coef"],
+                        "se": sa_fix["se"],
+                        "sd_m": sa_fix["sd_m"],
+                        "p_val": sa_fix["p_val"],
+                        "stars": sa_fix.get("stars", ""),
+                    })
+                    break
     short_names = {
         "AbsDA": "盈余管理 |DA|",
         "InstHold": "机构持股 InstHold",
@@ -403,14 +418,17 @@ def plot_fig3_mechanisms(mech_json):
         "IC_Clean": "清洁审计 IC_Clean",
         "Mfee": "管理费用率 Mfee",
         "ATO": "资产周转率 ATO",
-        "SA": "融资约束 SA (补充)",
+        "SA": "融资约束 SA (控成立年限)",
     }
     sd_d = 1.4416
+    z_crit = 1.959963984540054
     vals = []
     for r in m_list:
         sd_m = max(float(r.get("sd_m", 1.0)), 1e-8)
         sc = sd_d / sd_m
-        vals.append((short_names.get(r["mediator"], r["mediator"]), r["coef"] * sc, r["ci_low"] * sc, r["ci_high"] * sc, r["coef"], r["stars"], r["p_val"]))
+        ci_lo = (r["coef"] - z_crit * r["se"]) * sc
+        ci_hi = (r["coef"] + z_crit * r["se"]) * sc
+        vals.append((short_names.get(r["mediator"], r["mediator"]), r["coef"] * sc, ci_lo, ci_hi, r["coef"], r["stars"], r["p_val"]))
     lo_min = min(min(v[2] for v in vals), 0.0)
     hi_max = max(max(v[3] for v in vals), 0.0)
     span = hi_max - lo_min
@@ -418,9 +436,9 @@ def plot_fig3_mechanisms(mech_json):
     for i, (lbl, c, lo, hi, raw_c, st, pv) in enumerate(vals):
         col = PALETTE["orange"] if pv < 0.10 else PALETTE["slate"]
         ax.errorbar(c, i, xerr=[[c - lo], [hi - c]], fmt="o", color=col, capsize=2.5, lw=1.2, ms=4.0)
-        ax.text(text_x, i, f"{raw_c:+.4f}{st}", va="center", ha="left", fontsize=5.9, color=col)
+        ax.text(text_x, i, f"{c:+.3f} SD{st}", va="center", ha="left", fontsize=5.9, color=col)
     ax.axvline(0, color="black", ls="--", lw=0.8, alpha=0.75)
-    ax.set_xlim(lo_min - 0.08 * span, hi_max + 0.48 * span)
+    ax.set_xlim(lo_min - 0.08 * span, hi_max + 0.56 * span)
     ax.set_yticks(np.arange(len(vals)))
     ax.set_yticklabels([v[0] for v in vals])
     ax.set_xlabel("标准化两步法效应 (1 SD D → SD M，95% CI)")
@@ -475,14 +493,16 @@ def plot_fig4_heterogeneity_cate(mech_json):
         "Strong IC (>= Med)": "强内部控制",
         "Weak IC (< Med)": "弱内部控制",
     }
-    lo_all = min(min(r["ci_low"] for r in het), -0.018)
-    hi_all = max(max(r["ci_high"] for r in het), 0.0)
+    z_crit = 1.959963984540054
+    lo_all = min(min(r["coef"] - z_crit * r["se"] for r in het), -0.018)
+    hi_all = max(max(r["coef"] + z_crit * r["se"] for r in het), 0.0)
     span = hi_all - lo_all
     text_x = hi_all + 0.04 * span
     for i, r in enumerate(het):
         is_hero = r["dimension"] == "TechAttr"
         col = PALETTE["orange"] if (is_hero and "Non-" in r["subgroup"]) else (PALETTE["navy"] if is_hero else PALETTE["teal"])
-        c, lo, hi = r["coef"], r["ci_low"], r["ci_high"]
+        c = r["coef"]
+        lo, hi = c - z_crit * r["se"], c + z_crit * r["se"]
         ax.errorbar(c, i, xerr=[[c - lo], [hi - c]], fmt="D" if is_hero else "o", color=col, capsize=2.2, lw=1.25 if is_hero else 1.0, ms=4.0)
         ax.text(text_x, i, f"{c:+.4f}{r['stars']}", va="center", ha="left", fontsize=5.9, color=col)
     ax.axvline(0, color="black", ls="--", lw=0.8, alpha=0.75)
@@ -610,8 +630,8 @@ def plot_fig6_biprobit_policy(mech_json, rob_json):
     for xi, r in zip(x, bp_list):
         yf = r["beta_Fraud_D"] + 1.96 * r["se_Fraud_D"] + 0.025
         yd = (r["beta_Detect_D"] - 1.96 * r["se_Detect_D"] - 0.035) if r["beta_Detect_D"] < 0 else (r["beta_Detect_D"] + 1.96 * r["se_Detect_D"] + 0.025)
-        ax.text(xi - w / 2, yf, f"{r['beta_Fraud_D']:+.3f}{r['stars_Fraud_D']}", ha="center", va="bottom", fontsize=5.9, color=PALETTE["navy"])
-        ax.text(xi + w / 2, yd, f"{r['beta_Detect_D']:+.3f}{r['stars_Detect_D']}", ha="center", va="top" if r["beta_Detect_D"] < 0 else "bottom", fontsize=5.9, color=PALETTE["orange"])
+        ax.text(xi - w / 2, yf, f"{r['beta_Fraud_D']:+.4f}{r['stars_Fraud_D']}", ha="center", va="bottom", fontsize=5.8, color=PALETTE["navy"])
+        ax.text(xi + w / 2, yd, f"{r['beta_Detect_D']:+.4f}{r['stars_Detect_D']}", ha="center", va="top" if r["beta_Detect_D"] < 0 else "bottom", fontsize=5.8, color=PALETTE["orange"])
     ax.axhline(0, color="black", lw=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels([out_map.get(r["outcome"], r["outcome"]) for r in bp_list])

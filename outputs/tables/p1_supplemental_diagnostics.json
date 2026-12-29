@@ -1,0 +1,348 @@
+{
+  "script": "08_p1_diagnostics.py",
+  "seed": 42,
+  "exclude_static_gov": {
+    "coef": 0.03064,
+    "se": 0.0082,
+    "t_stat": 3.735,
+    "p_val": 0.0002,
+    "stars": "***",
+    "ci_low": 0.01456,
+    "ci_high": 0.04671,
+    "n_obs": 4301,
+    "n_firms": 446,
+    "n_controls": 106,
+    "r2_ml_l": 0.1363,
+    "r2_ml_m": 0.6124
+  },
+  "mundlak_cre_dml": {
+    "coef": 0.02595,
+    "se": 0.0079,
+    "t_stat": 3.286,
+    "p_val": 0.001,
+    "stars": "***",
+    "ci_low": 0.01047,
+    "ci_high": 0.04143,
+    "n_obs": 4301,
+    "n_firms": 446,
+    "n_controls": 125,
+    "r2_ml_l": 0.1442,
+    "r2_ml_m": 0.6091,
+    "n_firm_means": 15,
+    "firm_mean_cols": [
+      "Size_fmean",
+      "Lev_fmean",
+      "ROA_fmean",
+      "ROE_fmean",
+      "Cash_fmean",
+      "CFO_fmean",
+      "Growth_fmean",
+      "RecRatio_fmean",
+      "InvRatio_fmean",
+      "FixedRatio_fmean",
+      "Top1_fmean",
+      "Balance_fmean",
+      "Big4_TV_fmean",
+      "ATO_fmean",
+      "Mfee_fmean"
+    ]
+  },
+  "lagged_svd_t_minus_1": {
+    "coef": 0.02867,
+    "se": 0.00848,
+    "t_stat": 3.38,
+    "p_val": 0.0007,
+    "stars": "***",
+    "ci_low": 0.01205,
+    "ci_high": 0.0453,
+    "n_obs": 3812,
+    "n_firms": 439,
+    "n_controls": 108,
+    "r2_ml_l": 0.1299,
+    "r2_ml_m": 0.5726
+  },
+  "ic_index_tv": {
+    "coef": -0.01659,
+    "se": 0.01415,
+    "t_stat": -1.172,
+    "p_val": 0.2411,
+    "stars": "",
+    "ci_low": -0.04433,
+    "ci_high": 0.01115,
+    "n_obs": 4301,
+    "n_firms": 446,
+    "n_controls": 107,
+    "r2_ml_l": 0.2258,
+    "r2_ml_m": 0.614,
+    "sd_m": 0.5162,
+    "effect_1sd_D_in_sd_M": -0.0463
+  },
+  "placebo_ctrl_D_t": {
+    "coef": -0.01118,
+    "se": 0.0104,
+    "t_stat": -1.075,
+    "p_val": 0.2824,
+    "stars": "",
+    "ci_low": -0.03157,
+    "ci_high": 0.00921,
+    "n_obs": 3348,
+    "n_firms": 433,
+    "n_controls": 109,
+    "r2_ml_l": 0.1339,
+    "r2_ml_m": 0.7033
+  },
+  "sa_ctrl_firmage": {
+    "coef": 0.00071,
+    "se": 0.00085,
+    "t_stat": 0.837,
+    "p_val": 0.4028,
+    "stars": "",
+    "ci_low": -0.00095,
+    "ci_high": 0.00236,
+    "n_obs": 4301,
+    "n_firms": 446,
+    "n_controls": 111,
+    "r2_ml_l": 0.9858,
+    "r2_ml_m": 0.6184,
+    "sd_m": 0.2598,
+    "effect_1sd_D_in_sd_M": 0.0039
+  },
+  "mda_vs_hype_wald": {
+    "sd_mda": 1.3487,
+    "sd_hype": 0.5919,
+    "outcomes": {
+      "Y_any_t1": {
+        "dml_beta_mda": 0.02981,
+        "dml_se_mda": 0.01077,
+        "dml_beta_hype": 0.03048,
+        "dml_se_hype": 0.0146,
+        "eff_1sd_mda_pp": 4.02,
+        "eff_1sd_hype_pp": 1.8,
+        "orth_ols_beta_mda": 0.03092,
+        "orth_ols_beta_hype": 0.0011,
+        "diff_mda_minus_hype": 0.02983,
+        "se_diff": 0.01861,
+        "z_diff": 1.603,
+        "p_diff": 0.1089,
+        "ci_low_diff": -0.00664,
+        "ci_high_diff": 0.06629,
+        "n_obs": 4286
+      },
+      "Y_sanction_t1": {
+        "dml_beta_mda": 0.03012,
+        "dml_se_mda": 0.0085,
+        "dml_beta_hype": 0.02448,
+        "dml_se_hype": 0.01217,
+        "eff_1sd_mda_pp": 4.06,
+        "eff_1sd_hype_pp": 1.45,
+        "orth_ols_beta_mda": 0.0323,
+        "orth_ols_beta_hype": 0.0005,
+        "diff_mda_minus_hype": 0.03179,
+        "se_diff": 0.01531,
+        "z_diff": 2.077,
+        "p_diff": 0.0378,
+        "ci_low_diff": 0.00179,
+        "ci_high_diff": 0.0618,
+        "n_obs": 4286
+      },
+      "Y_disclosure_t1": {
+        "dml_beta_mda": 0.02587,
+        "dml_se_mda": 0.01014,
+        "dml_beta_hype": 0.03324,
+        "dml_se_hype": 0.0143,
+        "eff_1sd_mda_pp": 3.49,
+        "eff_1sd_hype_pp": 1.97,
+        "orth_ols_beta_mda": 0.02607,
+        "orth_ols_beta_hype": 0.00199,
+        "diff_mda_minus_hype": 0.02408,
+        "se_diff": 0.01825,
+        "z_diff": 1.32,
+        "p_diff": 0.1869,
+        "ci_low_diff": -0.01168,
+        "ci_high_diff": 0.05985,
+        "n_obs": 4286
+      },
+      "Y_operation_t1": {
+        "dml_beta_mda": 0.0192,
+        "dml_se_mda": 0.00649,
+        "dml_beta_hype": 0.01643,
+        "dml_se_hype": 0.00828,
+        "eff_1sd_mda_pp": 2.59,
+        "eff_1sd_hype_pp": 0.97,
+        "orth_ols_beta_mda": 0.01863,
+        "orth_ols_beta_hype": 0.00052,
+        "diff_mda_minus_hype": 0.01811,
+        "se_diff": 0.01154,
+        "z_diff": 1.57,
+        "p_diff": 0.1164,
+        "ci_low_diff": -0.0045,
+        "ci_high_diff": 0.04072,
+        "n_obs": 4286
+      }
+    }
+  },
+  "unmatched_check": {
+    "panel_clean_shape": [
+      4301,
+      104
+    ],
+    "has_Y_any_t1": true,
+    "has_list_year": true,
+    "columns_sample": [
+      "SECUCODE",
+      "SECURITY_CODE",
+      "SECURITY_NAME_ABBR",
+      "INDUSTRY_CODE",
+      "INDUSTRY_NAME",
+      "MARKET",
+      "REPORT_DATE",
+      "TOTAL_ASSETS",
+      "FIXED_ASSET",
+      "MONETARYFUNDS",
+      "ACCOUNTS_RECE",
+      "INVENTORY",
+      "TOTAL_LIABILITIES",
+      "TOTAL_EQUITY",
+      "CURRENT_RATIO",
+      "DEBT_ASSET_RATIO",
+      "TOTAL_ASSETS_RATIO",
+      "PARENT_NETPROFIT",
+      "TOTAL_OPERATE_INCOME",
+      "OPERATE_COST",
+      "SALE_EXPENSE",
+      "MANAGE_EXPENSE",
+      "FINANCE_EXPENSE",
+      "OPERATE_PROFIT",
+      "TOI_RATIO",
+      "NETCASH_OPERATE",
+      "NETCASH_INVEST",
+      "NETCASH_FINANCE",
+      "Top1",
+      "Top1_Holder"
+    ],
+    "eligible_total": 4242,
+    "by_matched": {
+      "True": {
+        "count": 4242,
+        "Y_any_t1_mean": 0.2654
+      }
+    }
+  },
+  "policy_mde_and_wald": {
+    "rows": [
+      {
+        "policy": "National AI Innovation Pilot Zone (2019-2022)",
+        "stage": "ReducedForm_DML_DID_CityFE",
+        "coef": -0.0197,
+        "se": 0.0217,
+        "mde_80_pp": 6.09
+      },
+      {
+        "policy": "National AI Innovation Pilot Zone (2019-2022)",
+        "stage": "ReducedForm_TWFE_CityCluster",
+        "coef": 0.0183,
+        "se": 0.0319,
+        "mde_80_pp": 8.93
+      },
+      {
+        "policy": "National AI Innovation Pilot Zone (2019-2022)",
+        "stage": "ReducedForm_StackedDID_CityCluster",
+        "coef": 0.0145,
+        "se": 0.0392,
+        "mde_80_pp": 10.99
+      },
+      {
+        "policy": "National AI Innovation Pilot Zone (2019-2022)",
+        "stage": "Policy_PLIV_CityFE",
+        "coef": -0.044,
+        "se": 0.0794,
+        "mde_80_pp": 22.25
+      },
+      {
+        "policy": "PBOC FinTech Regulatory Sandbox Pilot (2019-2023)",
+        "stage": "ReducedForm_DML_DID_CityFE",
+        "coef": -0.024,
+        "se": 0.0274,
+        "mde_80_pp": 7.69
+      },
+      {
+        "policy": "PBOC FinTech Regulatory Sandbox Pilot (2019-2023)",
+        "stage": "ReducedForm_TWFE_CityCluster",
+        "coef": 0.0087,
+        "se": 0.0353,
+        "mde_80_pp": 9.88
+      },
+      {
+        "policy": "PBOC FinTech Regulatory Sandbox Pilot (2019-2023)",
+        "stage": "ReducedForm_StackedDID_CityCluster",
+        "coef": 0.0045,
+        "se": 0.0388,
+        "mde_80_pp": 10.87
+      },
+      {
+        "policy": "PBOC FinTech Regulatory Sandbox Pilot (2019-2023)",
+        "stage": "Policy_PLIV_CityFE",
+        "coef": -0.0594,
+        "se": 0.0909,
+        "mde_80_pp": 25.46
+      },
+      {
+        "policy": "Combined AI or FinTech Sandbox City Pilot",
+        "stage": "ReducedForm_DML_DID_CityFE",
+        "coef": -0.0218,
+        "se": 0.0211,
+        "mde_80_pp": 5.9
+      },
+      {
+        "policy": "Combined AI or FinTech Sandbox City Pilot",
+        "stage": "ReducedForm_TWFE_CityCluster",
+        "coef": 0.0221,
+        "se": 0.0314,
+        "mde_80_pp": 8.78
+      },
+      {
+        "policy": "Combined AI or FinTech Sandbox City Pilot",
+        "stage": "ReducedForm_StackedDID_CityCluster",
+        "coef": 0.0134,
+        "se": 0.0397,
+        "mde_80_pp": 11.12
+      },
+      {
+        "policy": "Combined AI or FinTech Sandbox City Pilot",
+        "stage": "Policy_PLIV_CityFE",
+        "coef": -0.0324,
+        "se": 0.0642,
+        "mde_80_pp": 17.99
+      }
+    ],
+    "any_pilot_pliv_vs_baseline": {
+      "z": -0.957,
+      "p": 0.3386
+    },
+    "any_pilot_pliv_vs_zeroleak": {
+      "z": -0.822,
+      "p": 0.4112
+    },
+    "implied_rf_at_00295_pp": {
+      "AI_Pilot": 0.67,
+      "Sandbox": 0.79,
+      "Any_Pilot": 0.89
+    },
+    "implied_rf_at_00207_pp": {
+      "AI_Pilot": 0.47,
+      "Sandbox": 0.55,
+      "Any_Pilot": 0.62
+    }
+  },
+  "tech_disjoint_wald": {
+    "coef_hightech": 0.01282,
+    "se_hightech": 0.01426,
+    "coef_non_hightech": 0.03733,
+    "se_non_hightech": 0.0104,
+    "diff_ht_minus_nht": -0.02451,
+    "se_diff": 0.01765,
+    "z_diff": -1.389,
+    "p_diff": 0.1649
+  },
+  "elapsed_sec": 66.5
+}

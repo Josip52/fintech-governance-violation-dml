@@ -195,7 +195,7 @@ def format_three_line_table(table):
         for old in tblPr.findall(qn(tag)):
             tblPr.remove(old)
 
-    # Full text width 15.0 cm = 8504 dxa
+    # Full text width 15.0 cm = 8504 dxa, autofit so Word optimizes header/content columns cleanly
     for old in tblPr.findall(qn("w:tblW")):
         tblPr.remove(old)
     tblW = OxmlElement("w:tblW")
@@ -203,7 +203,57 @@ def format_three_line_table(table):
     tblW.set(qn("w:type"), "dxa")
     tblPr.append(tblW)
 
+    for old in tblPr.findall(qn("w:tblLayout")):
+        tblPr.remove(old)
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "autofit")
+    tblPr.append(tblLayout)
+
+    # Clear rigid Pandoc grid/cell widths so Word autofits without 1-char header wraps
+    tblGrid = table._tbl.find(qn("w:tblGrid"))
+    if tblGrid is not None:
+        for gc in tblGrid.findall(qn("w:gridCol")):
+            if qn("w:w") in gc.attrib:
+                del gc.attrib[qn("w:w")]
+    for row in table.rows:
+        for cell in row.cells:
+            tcPr_c = cell._tc.get_or_add_tcPr()
+            for old_w in tcPr_c.findall(qn("w:tcW")):
+                tcPr_c.remove(old_w)
+            tcW = OxmlElement("w:tcW")
+            tcW.set(qn("w:w"), "0")
+            tcW.set(qn("w:type"), "auto")
+            tcPr_c.append(tcW)
+
     # Table-level outer top/bottom 1.5pt (sz=12), no vertical/insideH
+    nrows = len(table.rows)
+    ncols = len(table.columns) if nrows > 0 else 1
+    is_table_3_2 = (
+        nrows > 0
+        and ncols == 7
+        and "固定效应" in table.rows[0].cells[5].text
+    )
+    if is_table_3_2:
+        col_widths_t32 = [2004, 1100, 1100, 1100, 1050, 1000, 1150]
+        for old in tblPr.findall(qn("w:tblLayout")):
+            tblPr.remove(old)
+        tblLayout = OxmlElement("w:tblLayout")
+        tblLayout.set(qn("w:type"), "fixed")
+        tblPr.append(tblLayout)
+        tblGrid = table._tbl.find(qn("w:tblGrid"))
+        if tblGrid is not None:
+            for gc, cw in zip(tblGrid.findall(qn("w:gridCol")), col_widths_t32):
+                gc.set(qn("w:w"), str(cw))
+        for row in table.rows:
+            for cell, cw in zip(row.cells, col_widths_t32):
+                tcPr_c = cell._tc.get_or_add_tcPr()
+                for old_w in tcPr_c.findall(qn("w:tcW")):
+                    tcPr_c.remove(old_w)
+                tcW = OxmlElement("w:tcW")
+                tcW.set(qn("w:w"), str(cw))
+                tcW.set(qn("w:type"), "dxa")
+                tcPr_c.append(tcW)
+
     tblBorders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
         '<w:top w:val="single" w:sz="12" w:space="0" w:color="000000"/>'
@@ -216,8 +266,6 @@ def format_three_line_table(table):
     )
     tblPr.append(tblBorders)
 
-    nrows = len(table.rows)
-    ncols = len(table.columns) if nrows > 0 else 1
     # Use 五号 (10.5pt) for compact tables (<=5 cols), 小五号 (9.0pt) or 8.5pt for wide tables
     if ncols >= 9:
         font_pt = 8.0
@@ -307,6 +355,9 @@ def parse_manuscript(md_text):
     body_md = md_text[idx_body:].strip()
     # Remove standalone horizontal rules '---' so they don't render stray lines
     body_md = re.sub(r"\n---\n", "\n\n", body_md)
+    # Convert HTML <sup>[1]</sup> / <sup>[2,3]</sup> citation tags to Pandoc native superscript syntax
+    # so DOCX emits real <w:vertAlign w:val="superscript"/> runs instead of stripping raw HTML tags
+    body_md = re.sub(r"<sup>\[([^\]]+)\]</sup>", r"^\\[\1\\]^", body_md)
     # Upgrade heading levels in body_md so Pandoc maps ## -> H1, ### -> H2, #### -> H3 cleanly
     body_md = re.sub(r"^## ", "# ", body_md, flags=re.M)
     body_md = re.sub(r"^### ", "## ", body_md, flags=re.M)
@@ -340,15 +391,65 @@ def add_inline_math_or_text(p, text, zh_font="宋体", en_font="Times New Roman"
 
 
 def fill_course_cover_title(doc, parts):
-    """Preserve user's uploaded course paper cover 100% intact; fix broken external logo link and fill 论文题目."""
+    """Preserve user's uploaded course paper cover & SWUFE 校徽; remove conflicting floating line shapes in P05-P11 and fill all 7 fields cleanly."""
     # 1. Fix broken external r:link on SWUFE 校徽 so Word renders the embedded media/image1.jpeg watermark cleanly
     for blip in doc.element.body.findall(".//" + qn("a:blip")):
         if qn("r:link") in blip.attrib and qn("r:embed") in blip.attrib:
             del blip.attrib[qn("r:link")]
 
-    # 2. Fill 论文题目 in P07 with exact 1060-dxa left start matching 学生学号/学生姓名 (no stale firstLineChars!)
+    # Helper to strip floating line shapes ONLY from form-field paragraphs (never touch P00 SWUFE logo!)
+    def _clear_para_content_and_shapes(p):
+        pPr = p._p.find(qn("w:pPr"))
+        for child in list(p._p):
+            if child is not pPr:
+                p._p.remove(child)
+
+    def _set_single_line_field(p, label, value, right_tab_pos=7600, left_ind=1060):
+        _clear_para_content_and_shapes(p)
+        pPr = p._p.get_or_add_pPr()
+        for tag in ("w:ind", "w:tabs"):
+            for old in pPr.findall(qn(tag)):
+                pPr.remove(old)
+        ind = OxmlElement("w:ind")
+        ind.set(qn("w:left"), str(left_ind))
+        ind.set(qn("w:firstLine"), "0")
+        pPr.append(ind)
+        tabs = OxmlElement("w:tabs")
+        tab = OxmlElement("w:tab")
+        tab.set(qn("w:val"), "right")
+        tab.set(qn("w:leader"), "underscore")
+        tab.set(qn("w:pos"), str(right_tab_pos))
+        tabs.append(tab)
+        pPr.append(tabs)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.line_spacing = 1.25
+
+        rl = p.add_run(label)
+        set_run_font(rl, zh_font="黑体", en_font="Times New Roman", size_pt=16.0, bold=True)
+        rs = p.add_run(" ")
+        set_run_font(rs, zh_font="黑体", en_font="Times New Roman", size_pt=15.0, bold=False)
+        rs.underline = True
+        rv = p.add_run(value)
+        set_run_font(rv, zh_font="黑体", en_font="Times New Roman", size_pt=15.0, bold=False)
+        rv.underline = True
+        rt = p.add_run("\t")
+        set_run_font(rt, zh_font="黑体", en_font="Times New Roman", size_pt=15.0, bold=False)
+        rt.underline = True
+
+    single_fields = [
+        ("学年学期：", "2026-2027学年度第一学期"),
+        ("课程名称：", "本科学术论文研究与写作"),
+        ("学生学号：", "42421008"),
+        ("学生姓名：", "蒋鼎宣"),
+        ("学    院：", "金融学院"),
+        ("年级专业：", "2024级金融科技"),
+    ]
+
+    # 2. Fill all 7 fields cleanly on the cover page
     for p in doc.paragraphs:
+        t_strip = p.text.strip()
         if p.text.startswith("论文题目："):
+            _clear_para_content_and_shapes(p)
             pPr = p._p.get_or_add_pPr()
             for old_ind in pPr.findall(qn("w:ind")):
                 pPr.remove(old_ind)
@@ -359,14 +460,17 @@ def fill_course_cover_title(doc, parts):
             pPr.append(ind)
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.line_spacing = 1.25
-            for r in list(p.runs):
-                p._p.remove(r._r)
             rt1 = p.add_run("论文题目：")
             set_run_font(rt1, zh_font="黑体", en_font="Times New Roman", size_pt=16.0, bold=True)
             rt2 = p.add_run(parts["zh_full_title"])
             set_run_font(rt2, zh_font="黑体", en_font="Times New Roman", size_pt=13.5, bold=True)
             rt2.underline = True
-            break
+        else:
+            for lbl, val in single_fields:
+                key = lbl.replace(" ", "")
+                if t_strip.replace(" ", "").startswith(key):
+                    _set_single_line_field(p, lbl, val)
+                    break
 
     # 3. Trim 2 excess blank lines inside Table 0 ('评语：') so the entire cover + 得分 box stays cleanly on Page 1
     if doc.tables:
@@ -402,7 +506,7 @@ def build_front_matter(doc, parts):
     set_run_font(rh, zh_font="华文中宋", en_font="Times New Roman", size_pt=22.0, bold=True)
 
     p_ab = doc.add_paragraph()
-    p_ab.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_ab.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p_ab.paragraph_format.line_spacing = 1.45
     p_ab.paragraph_format.first_line_indent = Pt(24)
     p_ab.paragraph_format.space_before = Pt(0)
@@ -419,6 +523,12 @@ def build_front_matter(doc, parts):
     set_run_font(rk1, zh_font="宋体", en_font="Times New Roman", size_pt=12.0, bold=True)
     rk2 = p_kw.add_run(parts["zh_kw"])
     set_run_font(rk2, zh_font="宋体", en_font="Times New Roman", size_pt=12.0, bold=False)
+    # Slightly tighten character spacing (-0.3pt) so all 5 keywords stay cleanly on one single line
+    for rk in (rk1, rk2):
+        rPr_k = rk._r.get_or_add_rPr()
+        sp = OxmlElement("w:spacing")
+        sp.set(qn("w:val"), "-6")
+        rPr_k.append(sp)
 
     # --- Section 3: Table of Contents (no page number; English Abstract omitted for course paper) ---
     sec3 = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -691,7 +801,7 @@ def style_body_elements(doc):
             p.paragraph_format.space_after = Pt(3)
             p.paragraph_format.keep_with_next = True
             for run in p.runs:
-                set_run_font(run, zh_font="黑体", en_font="Times New Roman", size_pt=10.5, bold=True)
+                set_run_font(run, zh_font="宋体", en_font="Times New Roman", size_pt=10.5, bold=True)
             continue
 
         # 8. Figure caption (图3-1 ...) — strictly short caption without sentence period
@@ -728,8 +838,8 @@ def style_body_elements(doc):
                 set_run_font(run, zh_font="宋体", en_font="Times New Roman", size_pt=12.0, bold=False)
             continue
 
-        # 11. Standard body paragraph (小四号宋体 + Times New Roman, 1.5倍行距, 首行缩进2字符, 左对齐)
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        # 11. Standard body paragraph (小四号宋体 + Times New Roman, 1.5倍行距, 首行缩进2字符, 两端对齐)
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.line_spacing = 1.5
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
@@ -746,6 +856,67 @@ def style_body_elements(doc):
     # Format ONLY body tables (skip doc.tables[0], which is the Cover Page '评语：' box!)
     for tbl in doc.tables[1:]:
         format_three_line_table(tbl)
+
+    # Wrap display OMML equation paragraphs into borderless 3-column tables with right-aligned equation numbers （1）, （2）, ...
+    eq_idx = 0
+    for p in list(doc.paragraphs[start_idx:]):
+        omath_paras = p._p.findall(qn("m:oMathPara"))
+        if not omath_paras:
+            continue
+        eq_idx += 1
+        eq_tbl = doc.add_table(rows=1, cols=3)
+        eq_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        tblPr = eq_tbl._tbl.tblPr
+        for tag in ("w:tblBorders", "w:shd", "w:tblStyle", "w:tblW", "w:tblLayout"):
+            for old in tblPr.findall(qn(tag)):
+                tblPr.remove(old)
+        tblW = OxmlElement("w:tblW")
+        tblW.set(qn("w:w"), "8504")
+        tblW.set(qn("w:type"), "dxa")
+        tblPr.append(tblW)
+        tblLayout = OxmlElement("w:tblLayout")
+        tblLayout.set(qn("w:type"), "fixed")
+        tblPr.append(tblLayout)
+        tblPr.append(parse_xml(
+            f'<w:tblBorders {nsdecls("w")}>'
+            '<w:top w:val="none"/><w:bottom w:val="none"/><w:left w:val="none"/>'
+            '<w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/>'
+            '</w:tblBorders>'
+        ))
+        col_widths = [900, 6704, 900]
+        for ci, cw in enumerate(col_widths):
+            cell = eq_tbl.cell(0, ci)
+            cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+            tcPr = cell._tc.get_or_add_tcPr()
+            for old in tcPr.findall(qn("w:tcW")):
+                tcPr.remove(old)
+            tcW = OxmlElement("w:tcW")
+            tcW.set(qn("w:w"), str(cw))
+            tcW.set(qn("w:type"), "dxa")
+            tcPr.append(tcW)
+            set_cell_margins(cell, top=40, bottom=40, left=0, right=0)
+
+        # Move OMML math block into center cell
+        mid_p = eq_tbl.cell(0, 1).paragraphs[0]
+        mid_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        mid_p.paragraph_format.space_before = Pt(2)
+        mid_p.paragraph_format.space_after = Pt(2)
+        mid_p.paragraph_format.first_line_indent = Pt(0)
+        for om in omath_paras:
+            mid_p._p.append(copy.deepcopy(om))
+
+        # Put right-aligned equation number （1）, （2） into right cell
+        num_p = eq_tbl.cell(0, 2).paragraphs[0]
+        num_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        num_p.paragraph_format.space_before = Pt(2)
+        num_p.paragraph_format.space_after = Pt(2)
+        num_p.paragraph_format.first_line_indent = Pt(0)
+        r_num = num_p.add_run(f"（{eq_idx}）")
+        set_run_font(r_num, zh_font="宋体", en_font="Times New Roman", size_pt=12.0, bold=False)
+
+        # Move eq_tbl XML right before original paragraph, then remove original paragraph
+        p._p.addprevious(eq_tbl._tbl)
+        p._p.getparent().remove(p._p)
 
 
 def update_toc_and_export_pdf(docx_path, pdf_path):
