@@ -1,0 +1,38 @@
+# Raw and processed datasets (not redistributed; see DATA_SOURCES.md to reproduce from public APIs)
+data/
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+
+# Downloaded third-party reference papers and course templates/working notes
+papers/
+.licenses/
+claim-audit.md
+evidence-card.md
+paper-map.md
+question.md
+results-summary.md
+研究主题2_*.md
+论文模板.docx
+课程论文封面模板.docx
+
+# Intermediate QA/log/temp artifacts
+outputs/figures/qa/
+outputs/pipeline_master.log
+paper/_tmp_*
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx

@@ -1,0 +1,9 @@
+﻿mediator,excluded_overlapping_controls,n_obs,n_firms,sd_m,coef,se,t_stat,p_val,stars,ci_low,ci_high,effect_1sd_D_in_sd_M,r2_ml_l,r2_ml_m,mechanism,fdr_q
+AbsDA,['AbsDA'],4072,440,0.0549,-4e-05,0.00063,-0.059,0.9526,,-0.00126,0.00119,-0.001,0.6614,0.6146,"Mechanism 1: Info Asymmetry (|DA|, 2012-2025)",0.9526
+InstHold,['InstHold'],4301,446,0.0974,0.00554,0.0033,1.68,0.0929,*,-0.00092,0.012,0.082,0.001,0.6133,"Mechanism 1: Institutional Ownership (InstHold, 2012-2025)",0.2477
+InstCount,['InstCount'],4301,446,2.3381,0.03095,0.05678,0.545,0.5857,,-0.08034,0.14224,0.0191,0.221,0.6133,"Mechanism 1: Institutional Investor Count (InstCount, 2012-2025)",0.7809
+IC_Index,"['Big4_TV', 'IC_Clean', 'IC_Index', 'IndDirCount', 'Mfee']",4301,446,0.466,-0.01357,0.01292,-1.05,0.2936,,-0.03888,0.01175,-0.042,0.2547,0.614,"Mechanism 2: IC & Governance Composite (IC_Index, excl. overlapping controls)",0.4698
+IC_Clean,['IC_Clean'],4301,446,0.2371,-0.0067,0.00587,-1.142,0.2536,,-0.01821,0.00481,-0.0408,0.0037,0.6133,Mechanism 2: Clean Audit & No Material IC Defect (IC_Clean),0.4698
+Mfee,['Mfee'],4301,446,0.0727,0.00019,0.00141,0.135,0.8923,,-0.00261,0.00296,0.0038,0.5485,0.6154,Mechanism 2: Agency Cost / Management Expense Ratio (Mfee),0.9526
+ATO,['ATO'],4301,446,0.3749,0.01726,0.00985,1.751,0.0799,*,-0.00169,0.03657,0.0664,0.5334,0.6133,Mechanism 2: Asset Turnover / Governance Efficiency (ATO),0.2477
+SA,['SA'],4301,446,0.2598,-0.01742,0.00698,-2.495,0.0126,**,-0.03111,-0.00374,-0.0967,0.4759,0.6133,Supplemental (Dong et al. 2024): Financing Constraints (SA),0.1008
